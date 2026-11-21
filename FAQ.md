@@ -12,11 +12,48 @@ The supplied arm64 app requires an Apple Silicon Mac and macOS 13 or later. It c
 
 ## How many devices can I save?
 
-Up to three named device profiles, with one remote session active at a time. Profiles contain a name, host, and port; passwords are not saved. You can still enter a one-off connection when all saved slots are occupied.
+Up to three named device profiles, with one remote session active at a time. Profiles contain a name, host, and port. In Find, confirm an alias with **Save Computer** to save the profile immediately; this does not connect or save a password. A new profile saved after connecting can use the server's desktop name. Use **Rename…** to change its name. Passwords are kept separately in macOS Keychain only if you opt in. You can still enter a one-off connection when all saved slots are occupied.
+
+## Can I find a server without checking my router?
+
+Choose **Find…** beside Server. It checks the selected port, normally `5900`, on active private IPv4 Wi-Fi/Ethernet networks. It respects the subnet mask, with larger subnets limited to the local `/24` neighborhood. It reads only the VNC greeting, without authentication or credentials, and can be canceled or retried.
+
+It does not search VPN interfaces, IPv6, Bonjour, public IPv4 networks, or every port. Use a manual address when the server is outside the searched area. A result confirms a VNC greeting, not its identity or your permission to control it.
 
 ## Why does 100% look small on my Retina screen?
 
-It maps remote pixels to drawable/backing pixels rather than treating each remote pixel as a full Mac point. The final appearance also depends on macOS display scaling. In 1.1.0-preview.1, Auto (Readable) avoids shrinking below 100%; choose 125–200% for larger text and use scroll bars or Hand to navigate. Fit to Window gives a whole-desktop overview. None of these controls changes the remote operating system's resolution. See [Display and navigation](Display-and-Navigation).
+In 1.1.0-preview.6, a new endpoint starts in **Fit to Window**, which shows the whole desktop but can make text tiny on a 5K server. Choose **Auto (Readable)** to avoid shrinking below 100%, or 125–200% for larger text, then use scroll bars or Hand to navigate.
+
+At 100%, one remote pixel maps to one drawable/backing pixel, rather than one Mac point. The final appearance also depends on macOS display scaling. These controls change only the local view, not the remote resolution or the number of remote pixels requested. See [Display and navigation](Display-and-Navigation).
+
+## Which picture preset should I use on Wi-Fi?
+
+New endpoints default to **Wi-Fi · high quality**. It requests the same Tight JPEG quality as Balanced, with a higher compression level for non-JPEG data. More compression can use more server CPU; it is not a guarantee of faster updates.
+
+| Preset | Requested Tight JPEG level | Compression level |
+| --- | --- | --- |
+| Wi-Fi · high quality | 8 | 3 |
+| Balanced | 8 | 1 |
+| Lossless | JPEG disabled | 1 |
+| Fast | 5 | 1 |
+
+JPEG levels are protocol settings, not percentages; the server decides how to encode each rectangle. JPEG-enabled presets do not guarantee lossless text. **Lossless** retains compression while requesting exact pixels without JPEG; fractional local zoom can still soften their displayed appearance. Picture changes apply on the next connection. Lantern does not adapt the preset automatically.
+
+## Does Preview 5 change picture quality or reduce network traffic?
+
+Its dirty-region optimization reduces local CPU copying and GPU texture updates for small changes. It preserves the decoded pixels, picture preset, and server resolution. It does not change the requested VNC encodings or compression levels, so this local optimization makes no claim of smaller network transfers. Queued input can be serviced while a fragmented screen update waits for more bytes; network and server delays can still dominate. The recorded copy benchmark measures local CPU work, not Wi-Fi or end-to-end performance.
+
+## What does the RTT number measure?
+
+It is macOS's passive, smoothed TCP round-trip estimate for the connected TCP peer, refreshed in the interface once per second. It excludes input-to-screen delay. Slow capture, encoding, decoding, or rendering can still make a desktop lag when RTT is low. With a local SSH port forward or TCP proxy, it can measure the forwarding endpoint rather than the remote computer.
+
+**RTT unavailable** means no usable estimate; **idle** appears after five seconds without an observed traffic-counter change. Activity age is not RTT sample age, and polling does not force a new sample. The indicator sends no extra probes, input, or frame-update requests, collects no analytics, and does not change picture quality. See [Read network RTT](Display-and-Navigation#read-network-rtt) for details and primary references.
+
+## Does Lantern remember zoom and picture settings?
+
+Yes. Fit, Auto, an explicit percentage, or custom pinch zoom and the picture preset are saved per host and TCP port, including across app restarts. Pan positions are not remembered. Changing the host or port selects a different endpoint's preferences. Upgrading imports the old global picture setting once for existing saved devices; a new endpoint uses Fit and Wi-Fi · high quality.
+
+The last normal window size and position are also remembered across launches, separately from those endpoint settings. If its monitor is missing, reopening recovers the saved placement onto an available screen. Window geometry does not change the server's resolution; full physical-monitor transition coverage remains unverified.
 
 ## Why does scrolling move the remote app instead of my view?
 
@@ -24,7 +61,7 @@ With Hand off, wheel/trackpad scrolling is sent to the remote computer. Turn on 
 
 ## Is the new navigation release fully verified?
 
-1.1.0-preview.1 is a local preview candidate with the new controls implemented. Physical 1× external/2× Retina transitions, monitor disconnect/reconnect, and the complete manual hardware matrix remain unverified. Read the [release checklist](https://github.com/py-killer/lantern-vnc/blob/main/docs/RELEASE_CHECKLIST.md) before treating it as a stable release.
+1.1.0-preview.6 is an early-access release with the new controls implemented. Physical 1× external/2× Retina transitions, monitor disconnect/reconnect, and the complete manual hardware matrix remain unverified. Read the [release checklist](https://github.com/py-killer/lantern-vnc/blob/main/docs/RELEASE_CHECKLIST.md) before treating it as a stable release.
 
 ## Does resizing Lantern change the remote resolution?
 
@@ -36,7 +73,13 @@ Not by this build. Use a trusted LAN or a VPN/SSH tunnel that you establish sepa
 
 ## Does Lantern send analytics or save my password?
 
-It has no account, analytics, licensing, or cloud-relay service. Device settings are stored locally. The app does not write VNC passwords to saved profiles or feedback exports. Optional clipboard sharing deliberately transfers text between your Mac and the selected server; leave it disabled if you do not want that transfer.
+It has no account, analytics, licensing, or cloud-relay service. Device settings are stored locally. **Remember password** is off for a new host/port and attempts to save only after a successful connection, using the classic macOS login Keychain with synchronization disabled. Plaintext passwords are never saved in preferences or profiles, or automatically included in feedback exports. Review your own notes before sharing them. This does not promise exclusion from every backup. Unchecking the box or removing its profile requests deletion of the saved password. Profile removal still clears the device and its saved viewing preferences and frees the slot if a protected password cannot be deleted; an inline notice explains that the credential was retained. Keychain operations never open an authentication dialog or offer an approval action. Manual VNC password entry remains available.
+
+Optional clipboard sharing deliberately transfers text between your Mac and the selected server; leave it disabled if you do not want that transfer. **Find…** makes bounded connections on your chosen local network and port only when requested.
+
+## Why is a remembered password unavailable?
+
+All Keychain operations are noninteractive. If access fails, Lantern reports it inline and leaves the VNC password field available; a failed save turns **Remember password** off. There is no approval button or authentication dialog, and inaccessible existing items are left unchanged. Ad hoc signed updates can lose access to an earlier build's items. Reliable remembering across updates is not yet verified, so this preview does not claim that issue is fixed. Storage protections remain in place, with no plaintext fallback or Keychain reset.
 
 ## Does it support file transfer, audio, printing, or multiple sessions?
 

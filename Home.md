@@ -4,12 +4,12 @@ Lantern is a free native VNC viewer for Apple Silicon Macs running macOS 13 or l
 
 | Guide | What it covers |
 | --- | --- |
-| [Getting started](Getting-Started) | Open the app, connect, and save a device. |
-| [Display and navigation](Display-and-Navigation) | Fit, pixel scale, large desktops, and local versus remote scrolling. |
+| [Getting started](Getting-Started) | Open the app, find a local server, name a device, and optionally remember its password. |
+| [Display and navigation](Display-and-Navigation) | Fit, saved zoom/picture presets, large desktops, and local versus remote scrolling. |
 | [Troubleshooting](Troubleshooting) | Connection, authentication, display, and input problems. |
-| [FAQ](FAQ) | Compatibility, clipboard behavior, privacy, and project limits. |
+| [FAQ](FAQ) | Compatibility, network RTT, clipboard behavior, privacy, and project limits. |
 
-These pages describe the implemented **1.1.0-preview.1 candidate**. It replaces the 1.0 navigation model, but is still unreleased as a stable version. Physical external-display transitions and the complete manual hardware matrix remain unverified. See the [changelog](https://github.com/py-killer/lantern-vnc/blob/main/CHANGELOG.md) and [release checklist](https://github.com/py-killer/lantern-vnc/blob/main/docs/RELEASE_CHECKLIST.md); unchecked cases are not passes.
+These pages describe the implemented **1.1.0-preview.6**, including local-server discovery, optional Keychain passwords, saved viewing preferences, and a passive TCP RTT indicator. New endpoints start in Fit with the Wi-Fi high-quality preset. The existing dirty-region rendering improvements are preserved; RTT adds no probes or picture-quality changes. It is a preview, not a stable-release claim: physical external-display transitions and the complete manual hardware matrix remain unverified. See the [changelog](https://github.com/py-killer/lantern-vnc/blob/main/CHANGELOG.md) and [release checklist](https://github.com/py-killer/lantern-vnc/blob/main/docs/RELEASE_CHECKLIST.md); unchecked cases are not passes.
 
 ## Feedback and contributions
 
